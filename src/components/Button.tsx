@@ -1,47 +1,68 @@
-import * as React from "react";
-import { Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Entypo } from "@expo/vector-icons";
+import React from "react";
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
+
 interface ButtonProps {
+  icon?: IconName;
   title?: string;
   onPress: () => void;
-  icon?: string;
   color?: string;
-  toggleIcon?: string;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+  variant?: "ghost" | "round" | "pill";
+  style?: StyleProp<ViewStyle>;
 }
 
-// Common button component
-const Button: React.FC<ButtonProps> = ({ title, onPress, icon, color, toggleIcon }) => {
+/** Shared icon/text button used across the camera and preview screens. */
+export default function Button({
+  icon,
+  title,
+  onPress,
+  color = "#f5f5f5",
+  disabled,
+  accessibilityLabel,
+  variant = "ghost",
+  style,
+}: ButtonProps) {
   return (
-    <TouchableOpacity style={styles.button} onPress={onPress}>
-      {icon ? (
-        <Entypo name={icon} size={28} color={color ? color : "#f1f1f1"} />
-      ) : (
-        <Ionicons
-          name={toggleIcon || ""}
-          size={28}
-          color={color ? color : "#f1f1f1"}
-        />
-      )}
-      <Text style={styles.text}>{title}</Text>
-    </TouchableOpacity>
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      hitSlop={10}
+      style={({ pressed }) => [
+        styles.base,
+        variant === "round" && styles.round,
+        variant === "pill" && styles.pill,
+        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.6 },
+        style,
+      ]}
+    >
+      <View style={styles.row}>
+        {icon && <Ionicons name={icon} size={variant === "pill" ? 20 : 26} color={color} />}
+        {title ? <Text style={[styles.text, { color }, icon && { marginLeft: 8 }]}>{title}</Text> : null}
+      </View>
+    </Pressable>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  button: {
-    height: 40,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  base: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 },
+  row: { flexDirection: "row", alignItems: "center" },
+  round: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.14)",
   },
-  text: {
-    fontWeight: "bold",
-    fontSize: 16,
-    color: "#f1f1f1",
-    marginLeft: 10,
+  pill: {
+    paddingHorizontal: 22,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(255,255,255,0.14)",
   },
+  text: { fontWeight: "600", fontSize: 16 },
 });
-
-export default Button;
